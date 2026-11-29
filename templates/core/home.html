@@ -153,7 +153,7 @@
                             <li>
                                 <span class="student-point-award-value">+<bdi dir="ltr">{{ award.points }}</bdi></span>
                                 <span>
-                                    <b>{{ award.teacher.get_full_name|default:award.teacher.username|default:"إدارة المدرسة" }}</b>
+                                    <b><bdi>{{ award.teacher|account_display_name|default:"إدارة المدرسة" }}</bdi></b>
                                     <small>{% if award.reason %}{{ award.reason }}{% else %}<span data-app-ar="بدون سبب مسجل" data-app-de="Kein Grund angegeben">بدون سبب مسجل</span>{% endif %}</small>
                                 </span>
                                 <time datetime="{{ award.created_at|date:'c' }}"><bdi dir="ltr">{{ award.created_at|date:"d.m.Y" }}</bdi></time>
@@ -311,7 +311,7 @@
                                             </div>
                                         </header>
                                         <dl class="assignment-dialog-meta">
-                                            <div><dt data-app-ar="المعلم" data-app-de="Lehrkraft">المعلم</dt><dd>{{ a.created_by.get_full_name|default:a.created_by.username }}</dd></div>
+                                            <div><dt data-app-ar="المعلم" data-app-de="Lehrkraft">المعلم</dt><dd><bdi>{{ a.created_by|account_display_name }}</bdi></dd></div>
                                             <div><dt data-app-ar="الصف" data-app-de="Klasse">الصف</dt><dd>{{ a.classroom.name }}</dd></div>
                                             <div><dt data-app-ar="التاريخ" data-app-de="Datum">التاريخ</dt><dd><bdi dir="ltr">{{ a.created_at|date:"d.m.Y" }}</bdi></dd></div>
                                         </dl>
@@ -530,7 +530,7 @@
                                     {% if is_teacher %}
                                     <span><small data-app-ar="إلى" data-app-de="An">إلى</small>{{n.student.get_full_name|default:n.student.username}}</span>
                                     {% else %}
-                                    <span><small data-app-ar="من" data-app-de="Von">من</small>{{n.teacher.get_full_name|default:n.teacher.username}}</span>
+                                    <span><small data-app-ar="من" data-app-de="Von">من</small><bdi>{{ n.teacher|account_display_name }}</bdi></span>
                                     {% endif %}
                                 </span>
                                 <time class="note-card-date" datetime="{{ n.created_at|date:'c' }}">

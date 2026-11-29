@@ -292,9 +292,17 @@ class DailyQuranReading(models.Model):
         return f"{self.student} – Seite {self.page_number}, Hälfte {self.half_number}"
 
 
+def account_display_name(user):
+    if not user:
+        return ""
+    profile = getattr(user, "profile", None)
+    return getattr(profile, "display_name", "") or user.get_full_name().strip() or user.username
+
+
 class Profile(models.Model):
     user   = models.OneToOneField(User, on_delete=models.CASCADE, related_name="profile")
     avatar = models.ImageField(upload_to="avatars/", blank=True, null=True)
+    display_name = models.CharField(max_length=80, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     is_teacher = models.BooleanField(default=False)

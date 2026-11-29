@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
+{% load extras %}
 {% block title %}Profil{% endblock %}
 {% block content %}
 
@@ -19,9 +20,40 @@
                     </span>
                 </div>
                 <div class="text-sm text-gray-600">
-                    {{ request.user.username }}
+                    <bdi>{% if name_form %}{{ request.user|account_display_name }}{% else %}{{ request.user.username }}{% endif %}</bdi>
                 </div>
             </div>
+
+            {% if name_form %}
+            <button type="button" id="display-name-open" aria-haspopup="dialog" class="mb-4 px-4 py-2 rounded-lg bg-blue-600 text-white" data-app-ar="تغيير الاسم المعروض" data-app-de="Anzeigenamen ändern">تغيير الاسم المعروض</button>
+            <style>
+                #display-name-dialog::backdrop { background: rgb(0 0 0 / 50%); }
+            </style>
+            <dialog id="display-name-dialog" aria-labelledby="display-name-label" class="rounded-2xl bg-white p-6" style="margin: auto; width: min(28rem, calc(100% - 2rem)); text-align: start; letter-spacing: normal; line-height: 1.5;">
+            <form method="post" class="space-y-2">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="display_name">
+                <label id="display-name-label" for="{{ name_form.display_name.id_for_label }}" data-app-ar="الاسم المعروض" data-app-de="Anzeigename">الاسم المعروض</label>
+                {{ name_form.display_name }}
+                <p id="display-name-help" class="text-sm" data-app-ar="يظهر هذا الاسم للآخرين على الموقع فقط. استخدم اسم المستخدم المعتاد لتسجيل الدخول." data-app-de="Dieser Name ist nur auf der Website für andere sichtbar. Zur Anmeldung verwendest du weiterhin deinen Benutzernamen.">يظهر هذا الاسم للآخرين على الموقع فقط. استخدم اسم المستخدم المعتاد لتسجيل الدخول.</p>
+                {% if name_form.display_name.errors %}
+                <p role="alert" data-app-ar="الاسم المعروض يجب ألا يتجاوز ٨٠ حرفًا." data-app-de="Der Anzeigename darf höchstens 80 Zeichen lang sein.">الاسم المعروض يجب ألا يتجاوز ٨٠ حرفًا.</p>
+                {% endif %}
+                <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 text-white" data-app-ar="حفظ الاسم" data-app-de="Name speichern">حفظ الاسم</button>
+                <button type="button" id="display-name-close" class="px-4 py-2 rounded-lg border" data-app-ar="إلغاء" data-app-de="Abbrechen">إلغاء</button>
+            </form>
+            </dialog>
+            <script>
+                (() => {
+                    const dialog = document.getElementById("display-name-dialog");
+                    const openButton = document.getElementById("display-name-open");
+                    openButton.addEventListener("click", () => dialog.showModal());
+                    document.getElementById("display-name-close").addEventListener("click", () => dialog.close());
+                    dialog.addEventListener("close", () => openButton.focus());
+                    if (dialog.querySelector('[role="alert"]')) dialog.showModal();
+                })();
+            </script>
+            {% endif %}
 
             <!-- FORMULAR START -->
             <form method="post" enctype="multipart/form-data" class=" space-y-2">

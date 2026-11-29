@@ -1,5 +1,7 @@
 from django import template
+from core.models import account_display_name
 register = template.Library()
+register.filter("account_display_name", account_display_name)
 
 @register.filter
 def dict_get(d, key):

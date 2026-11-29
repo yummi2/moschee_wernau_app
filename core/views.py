@@ -3,7 +3,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from .models import Profile, Assignment, AssignmentCompletion, Absence, AttendanceApiControl, AttendanceApiLog, ClassRoom, ChecklistItem, StudentChecklist, WeeklyBanner, TeacherNote, StoryRead, PrayerStatus, RamadanItemDone, QuizScore, TeacherPointAward, LiveCompetition, LiveCompetitionGame, LiveCompetitionParticipant, LiveCompetitionAnswer, DailyQuranReading, StudentPointActivity
 from .points import point_balances, student_users
 from .parent_points import check_parent_pin, expire_pending_activities, queue_point_activity, rollback_point_activity, set_parent_pin
-from .forms import ProfileForm
+from .forms import DisplayNameForm, ProfileForm
 from django.contrib import messages
 import calendar
 import datetime as dt
@@ -1631,8 +1631,7 @@ def admin_statistics(request):
     ranked_users = User.objects.filter(id__in=ranked_user_ids).select_related("profile").in_bulk()
 
     def student_name(user):
-        full_name = user.get_full_name().strip()
-        return full_name or user.username
+        return user.get_full_name().strip() or user.username
 
     ramadan_ranking = sorted(
         (
@@ -2058,8 +2057,19 @@ def profile_view(request):
     profile, _ = Profile.objects.get_or_create(user=request.user)
 
     banner = WeeklyBanner.objects.order_by("-updated_at").first()
+    can_edit_display_name = profile.is_teacher or is_user_teacher(request.user)
+    name_form = DisplayNameForm(instance=profile) if can_edit_display_name else None
 
-    if request.method == "POST":
+    if request.method == "POST" and request.POST.get("action") == "display_name":
+        if not can_edit_display_name:
+            return HttpResponseForbidden()
+        name_form = DisplayNameForm(request.POST, instance=profile)
+        if name_form.is_valid():
+            profile.display_name = name_form.cleaned_data["display_name"]
+            profile.save(update_fields=["display_name"])
+            return redirect("profile")
+        form = ProfileForm(instance=profile)
+    elif request.method == "POST":
         # prüfen, welcher Button gedrückt wurde
         if request.POST.get("action") == "delete":
             if profile.avatar:
@@ -2079,7 +2089,7 @@ def profile_view(request):
         form = ProfileForm(instance=profile)
 
     # Grund-Kontext
-    ctx = {"form": form, "profile": profile, "banner": banner}
+    ctx = {"form": form, "name_form": name_form, "profile": profile, "banner": banner}
     ctx["ramadan_open"] = ramadan_is_open()
     
     return render(request, "core/profile.html", ctx)

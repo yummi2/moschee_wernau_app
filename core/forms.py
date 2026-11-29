@@ -7,6 +7,19 @@ class CustomClearableFileInput(ClearableFileInput):
     input_text = "تغيير"
     clear_checkbox_label = "إزالة الصورة"
     
+class DisplayNameForm(forms.ModelForm):
+    class Meta:
+        model = Profile
+        fields = ["display_name"]
+        widgets = {
+            "display_name": forms.TextInput(attrs={
+                "class": "w-full rounded-lg border px-3 py-2",
+                "dir": "auto",
+                "aria-describedby": "display-name-help",
+            }),
+        }
+
+
 class ProfileForm(forms.ModelForm):
     class Meta:
         model = Profile
