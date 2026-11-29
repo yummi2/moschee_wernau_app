@@ -71,18 +71,23 @@
             <option value="{{ student.id }}">{{ student.get_full_name|default:student.username }}</option>
             {% endfor %}
           </select>
-          <button type="button" class="points-select-trigger" data-points-select-trigger aria-haspopup="listbox" aria-expanded="false">
+          <button type="button" class="points-select-trigger" data-points-select-trigger aria-expanded="false">
             <span data-points-select-label data-app-ar="اختر طالباً" data-app-de="Schüler auswählen">اختر طالباً</span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
           </button>
-          <span class="points-select-menu" role="listbox" data-points-select-menu hidden>
+          <span class="points-select-menu" data-points-select-menu hidden>
+            <span id="points-search-label" data-app-ar="ابحث عن طالب" data-app-de="Schüler suchen">ابحث عن طالب</span>
+            <input type="search" data-points-search aria-labelledby="points-search-label" autocomplete="off" dir="auto" style="display: block; width: 100%; min-height: 44px; letter-spacing: normal;">
+            <span data-points-search-empty role="status" hidden data-app-ar="لم يتم العثور على طالب" data-app-de="Keine Schüler gefunden">لم يتم العثور على طالب</span>
+            <span role="listbox" aria-labelledby="points-search-label">
             {% for student in teacher_students %}
-            <button type="button" role="option" aria-selected="false" data-points-option value="{{ student.id }}">
+            <button type="button" role="option" aria-selected="false" data-points-option data-username="{{ student.username }}" value="{{ student.id }}">
               <span class="points-option-avatar" aria-hidden="true">{{ student.username|first|upper }}</span>
               <span>{{ student.get_full_name|default:student.username }}</span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
             </button>
             {% endfor %}
+            </span>
           </span>
         </span>
       </label>
@@ -543,7 +548,21 @@
       const trigger = customSelect.querySelector("[data-points-select-trigger]");
       const label = customSelect.querySelector("[data-points-select-label]");
       const menu = customSelect.querySelector("[data-points-select-menu]");
+      const search = customSelect.querySelector("[data-points-search]");
+      const empty = customSelect.querySelector("[data-points-search-empty]");
       const options = Array.from(customSelect.querySelectorAll("[data-points-option]"));
+      const normalize = (value) => value.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
+      const filterOptions = () => {
+        const query = normalize(search.value);
+        let found = false;
+        for (const option of options) {
+          const name = option.querySelector("span:nth-child(2)").textContent;
+          const matches = normalize(name).includes(query) || normalize(option.dataset.username).includes(query);
+          option.style.display = matches ? "" : "none";
+          found ||= matches;
+        }
+        empty.hidden = found;
+      };
       let positionFrame = null;
       const positionMenu = () => {
         if (menu.hidden) return;
@@ -573,12 +592,30 @@
         customSelect.classList.remove("is-open", "opens-upward");
       };
       const openMenu = () => {
+        search.value = "";
+        filterOptions();
         menu.hidden = false;
         positionMenu();
         trigger.setAttribute("aria-expanded", "true");
         customSelect.classList.add("is-open");
-        (options.find((option) => option.getAttribute("aria-selected") === "true") || options[0])?.focus();
+        if (!window.matchMedia("(pointer: coarse)").matches) {
+          search.focus({ preventScroll: true });
+        }
       };
+
+      search.addEventListener("input", () => {
+        filterOptions();
+        scheduleMenuPosition();
+      });
+      search.addEventListener("keydown", (event) => {
+        if (event.isComposing) return;
+        if (event.key === "Enter" || event.key === "ArrowDown") {
+          event.preventDefault();
+          const matches = options.filter((option) => option.style.display !== "none");
+          if (event.key === "Enter" && matches.length === 1) matches[0].click();
+          if (event.key === "ArrowDown") matches[0]?.focus();
+        }
+      });
 
       page.addEventListener("scroll", scheduleMenuPosition, { passive: true, capture: true });
       window.addEventListener("resize", scheduleMenuPosition, { passive: true });
