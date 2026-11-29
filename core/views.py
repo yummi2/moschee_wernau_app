@@ -1097,6 +1097,15 @@ def home(request):
                 None,
             )
             ctx["student_point_count"] = len(point_ranking)
+            if ctx["student_point_rank"] and ctx["student_point_rank"] > 1:
+                previous_rank = ctx["student_point_rank"] - 1
+                ctx["previous_point_rank_students"] = [
+                    {
+                        "name": row["user"].get_full_name().strip() or row["user"].username,
+                        "points": row["total_points"],
+                    }
+                    for row in point_ranking if row["rank"] == previous_rank
+                ]
             ctx["point_awards"] = (
                 TeacherPointAward.objects.filter(student=request.user)
                 .select_related("teacher")

@@ -713,6 +713,10 @@ class StudentPointsTests(TestCase):
 
         self.assertEqual(response.context["student_point_rank"], 2)
         self.assertEqual(response.context["student_point_count"], 2)
+        self.assertEqual(response.context["previous_point_rank_students"], [
+            {"name": "higher-points", "points": 5},
+        ])
+        self.assertContains(response, "Der Platz vor dir")
 
     def test_students_with_equal_points_share_the_same_points_bank_rank(self):
         alphabetically_first = get_user_model().objects.create_user("aaa-student", password="x")
@@ -731,6 +735,7 @@ class StudentPointsTests(TestCase):
         response = self.client.get(reverse("home"))
 
         self.assertEqual(response.context["student_point_rank"], 1)
+        self.assertNotContains(response, "Der Platz vor dir")
 
     def test_dense_ranking_continues_after_three_students_tied_at_place_ten(self):
         rows = [{"score": score} for score in range(100, 91, -1)]

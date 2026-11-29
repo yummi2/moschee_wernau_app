@@ -125,6 +125,16 @@
                     <div class="student-points-rank">
                         <small data-app-ar="ترتيبك في بنك النقاط" data-app-de="Dein Platz in der Punktebank">ترتيبك في بنك النقاط</small>
                         <strong><span data-app-ar="المركز" data-app-de="Platz">المركز</span> <bdi dir="ltr">{{ student_point_rank }}</bdi></strong>
+                        {% if previous_point_rank_students %}
+                        <div style="letter-spacing: normal; line-height: 1.5; overflow-wrap: anywhere;">
+                            <small data-app-ar="المركز الذي يسبقك" data-app-de="Der Platz vor dir">المركز الذي يسبقك</small>
+                            <ul>
+                                {% for student in previous_point_rank_students %}
+                                <li><bdi>{{ student.name }}</bdi> · <bdi dir="ltr">{{ student.points }}</bdi> <span data-app-ar="نقاط" data-app-de="Punkte">نقاط</span></li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
                     </div>
                     {% endif %}
                     <div class="student-points-breakdown">
